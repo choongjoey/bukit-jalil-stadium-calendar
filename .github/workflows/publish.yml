@@ -28,8 +28,20 @@ jobs:
         run: pip install -e ".[dev]"
       - name: Test
         run: pytest
+      # Each source's last good events, reused when a source fails (see docs/ARCHITECTURE.md).
+      - name: Restore last good events
+        uses: actions/cache/restore@v6
+        with:
+          path: .cache/last_good.json
+          key: last-good-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: last-good-
       - name: Generate calendar
-        run: kl-stadium-calendar --output public
+        run: kl-stadium-calendar --output public --last-good .cache/last_good.json
+      - name: Save last good events
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/last_good.json
+          key: last-good-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Check source health
         id: health
         # Don't block publishing; the health job below fails the run after deploy.

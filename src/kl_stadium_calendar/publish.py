@@ -38,6 +38,7 @@ def write_outputs(
                 "failed_source_count": sum(1 for report in source_reports if report["status"] == "error"),
                 "filtered_small_events": filtered_small or [],
                 "failed_sources": [r["id"] for r in source_reports if r["status"] == "error"],
+                "recovered_sources": [r["id"] for r in source_reports if "recovered_from" in r],
                 "empty_sources": [
                     r["id"]
                     for r in source_reports

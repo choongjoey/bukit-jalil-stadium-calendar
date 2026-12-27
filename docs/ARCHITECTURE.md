@@ -15,6 +15,15 @@ This project turns public event data into static calendar files. It does not hos
 9. Deduplicate same-date, same-venue title variants.
 10. Write static files to `public/`.
 
+## Recovering From Source Failures
+
+1. **Retry.** Timeouts, dropped connections and 429/500/502/503/504 responses are retried twice, after 3 and 10 seconds, or after `Retry-After` if that is longer (up to 30 seconds). Refusals such as 403 are not retried or worked around.
+2. **Reuse.** If a source still fails, or a core source returns fewer than its `min_events`, its last good events are used instead, for up to 7 days. They go through the same filters, so past shows still drop out. A show cancelled during an outage can linger until the source recovers or the 7 days end.
+
+Reuse never hides a failure: the source keeps its real status in `sources.json`, core-source alerts still fire, and `health.json` lists it under `recovered_sources`. A source that succeeds with no listings is trusted, unless `min_events` says otherwise.
+
+The workflow keeps the last good events in the GitHub Actions cache. Without that file, runs behave as if there were nothing to reuse. Locally, pass `--last-good <file>` to turn this on.
+
 ## Public Data Boundary
 
 Allowed:

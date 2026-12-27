@@ -34,10 +34,18 @@ def main(argv: list[str] | None = None) -> int:
         default=Path("data/blocked_events.json"),
         help="Path to blocked false-positive events JSON.",
     )
+    parser.add_argument(
+        "--last-good",
+        type=Path,
+        default=None,
+        help="JSON file remembering each source's last good events, reused for up to 7 days "
+        "when a source fails. Off by default.",
+    )
     args = parser.parse_args(argv)
     return run_pipeline(
         args.source_config,
         args.output,
         manual_events_path=args.manual_events,
         blocklist_path=args.blocklist,
+        last_good_path=args.last_good,
     )

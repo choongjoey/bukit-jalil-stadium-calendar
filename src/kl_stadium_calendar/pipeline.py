@@ -9,6 +9,7 @@ from .dedupe import dedupe_events
 from .discover import discover_pages
 from .extract import extract_events
 from .fetch import Fetcher
+from .last_good import LastGood
 from .manual import load_manual_events
 from .models import RawEvent, SourceConfig
 from .normalize import MALAYSIA_TZ, normalize_events
@@ -21,7 +22,10 @@ def run_pipeline(
     now: datetime | None = None,
     manual_events_path: Path | None = None,
     blocklist_path: Path | None = None,
+    last_good_path: Path | None = None,
 ) -> int:
+    run_at = now or datetime.now(MALAYSIA_TZ)
+    last_good = LastGood.load(last_good_path)
     sources = load_sources(source_config)
     source_map = {source.id: source for source in sources}
     fetcher = Fetcher()
@@ -51,31 +55,39 @@ def run_pipeline(
         try:
             pages = discover_pages(source, fetcher)
             extracted = [event for page in pages for event in extract_events(page)]
-            raw_events.extend(extracted)
-            source_reports.append(
-                {
-                    "id": source.id,
-                    "name": source.name,
-                    "status": "ok",
-                    "url": source.url,
-                    "final_url": source.url if source.follow_links else pages[0].url,
-                    "method": pages[0].method.value,
-                    "reason": pages[0].reason,
-                    "raw_event_count": len(extracted),
-                }
-            )
+            report: dict[str, object] = {
+                "id": source.id,
+                "name": source.name,
+                "status": "ok",
+                "url": source.url,
+                "final_url": source.url if source.follow_links else pages[0].url,
+                "method": pages[0].method.value,
+                "reason": pages[0].reason,
+                "raw_event_count": len(extracted),
+            }
+            working = len(extracted) >= source.min_events
         except Exception as error:  # noqa: BLE001 - source isolation is intentional here.
-            source_reports.append(
-                {
-                    "id": source.id,
-                    "name": source.name,
-                    "status": "error",
-                    "url": source.url,
-                    "error": "".join(format_exception_only(type(error), error)).strip(),
-                }
-            )
+            extracted = []
+            working = False
+            report = {
+                "id": source.id,
+                "name": source.name,
+                "status": "error",
+                "url": source.url,
+                "error": "".join(format_exception_only(type(error), error)).strip(),
+            }
 
-    run_at = now or datetime.now(MALAYSIA_TZ)
+        if working:
+            last_good.remember(source, extracted, run_at)
+        elif recalled := last_good.recall(source, run_at):
+            # The report keeps its real status, so alerts still fire while the feed stays whole.
+            extracted, saved_at = recalled
+            report["recovered_from"] = saved_at.isoformat()
+            report["recovered_event_count"] = len(extracted)
+        raw_events.extend(extracted)
+        source_reports.append(report)
+
+    last_good.save()
     dropped_small: list[str] = []
     events = dedupe_events(
         normalize_events(
