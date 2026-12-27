@@ -515,3 +515,20 @@ def test_klconcert_titles_include_the_artist():
     )
 
     assert events[0].title == "Jay Chou Carnival II World Tour"
+
+
+def test_ticket2u_date_ranges_include_the_last_day():
+    payload = """{"data": [{"row": {"titlename": "Malaysia Open", "link": "event/1/open",
+      "datefrom": "2027-01-21T00:00:00", "dateto": "2027-01-31T00:00:00"}}]}"""
+
+    events = extract_events(
+        discovered(
+            SourceMethod.API_JSON,
+            payload,
+            "application/json",
+            url="https://www.ticket2u.com.my/api/api2.ashx",
+        )
+    )
+
+    assert events[0].start.date().isoformat() == "2027-01-21"
+    assert events[0].end.isoformat()[:19] == "2027-02-01T00:00:00"

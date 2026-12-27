@@ -47,6 +47,8 @@ jobs:
         # Don't block publishing; the health job below fails the run after deploy.
         continue-on-error: true
         run: python -m kl_stadium_calendar.health public/health.json
+      - name: Add landing page
+        run: cp site/index.html public/
       - name: Upload pages artifact
         uses: actions/upload-pages-artifact@v5
         with:

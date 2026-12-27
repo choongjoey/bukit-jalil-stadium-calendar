@@ -534,3 +534,17 @@ def test_gap_fillers_only_add_dates_the_venue_has_free():
         "Ella",
         "Malaysia Open",
     ]
+
+
+def test_gap_filler_can_use_the_day_after_a_midnight_end():
+    sources = {"official": SourceConfig("official", "Official", "https://example.test", priority=10)}
+    listed, extra = raw("Show With No Time Yet"), raw("Ella")
+    listed.start = datetime(2027, 1, 15, 0, 0, tzinfo=MALAYSIA_TZ)
+    listed.end = datetime(2027, 1, 16, 0, 0, tzinfo=MALAYSIA_TZ)
+    extra.start = datetime(2027, 1, 16, 20, 0, tzinfo=MALAYSIA_TZ)
+    listed.venue = extra.venue = "Unifi Arena"
+    now = datetime(2026, 12, 27, 4, 0, tzinfo=MALAYSIA_TZ)
+
+    events = fill_gaps(*(normalize_events([item], sources, now=now) for item in (listed, extra)))
+
+    assert [event.title for event in events] == ["Show With No Time Yet", "Ella"]

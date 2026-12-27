@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from datetime import timedelta
+from datetime import date, timedelta
 
 from .models import Event
 from .normalize import dedupe_key
@@ -66,11 +66,18 @@ def fill_gaps(events: list[Event], candidates: list[Event]) -> list[Event]:
         day = candidate.start.date()
         if not any(
             event.venue == candidate.venue
-            and event.start.date() <= day <= (event.end or event.start).date()
+            and event.start.date() <= day <= _last_day(event)
             for event in filled
         ):
             filled.append(candidate)
     return sorted(filled, key=lambda item: (item.start, item.title))
+
+
+def _last_day(event: Event) -> date:
+    """A midnight end closes the day before it."""
+    if event.end is None or event.end <= event.start:
+        return event.start.date()
+    return (event.end - timedelta(microseconds=1)).date()
 
 
 def _is_date_only(event: Event) -> bool:

@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bukit Jalil Stadium Calendar</title>
+<meta name="description" content="A free calendar of concerts, matches and other big events at Bukit Jalil. Subscribe once and new events appear in your phone's calendar.">
+<meta name="theme-color" content="#005c42">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23005c42'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='8' fill='none' stroke='%23ffd23f' stroke-width='4' stroke-dasharray='3 1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+  :root {
+    --sign: #005c42;
+    --sign-dim: #2b7a62;
+    --lamp: #ffd23f;
+    --white: #ffffff;
+    --road: #1d2b33;
+    --kerb: #dfe6e3;
+    --muted: #51626b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--road); background: var(--white);
+    font: 400 1.0625rem/1.55 Overpass, "Helvetica Neue", Arial, sans-serif;
+  }
+  a { color: var(--sign); text-underline-offset: .18em; }
+  :focus-visible { outline: 3px solid var(--road); outline-offset: 3px; border-radius: 4px; }
+  h1, h2, h3, p, ul { margin: 0; }
+  h1, h2 { font-weight: 800; letter-spacing: -.02em; line-height: 1.08; text-wrap: balance; }
+  h2 { font-size: 1.75rem; }
+  .wrap { width: min(68rem, 100% - 2.5rem); margin-inline: auto; }
+
+  .sign { background: var(--sign); color: var(--white); padding: .75rem; }
+  .sign-face {
+    border: 3px solid var(--white); border-radius: 1.25rem;
+    padding: clamp(1.75rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3.5rem);
+    display: grid; gap: 2.5rem; align-items: center;
+  }
+  .sign :focus-visible { outline-color: var(--lamp); }
+  h1 { font-size: clamp(2.4rem, 6vw, 4.25rem); }
+  .lede { margin-top: 1.25rem; max-width: 32rem; font-size: 1.2rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+  .button {
+    display: inline-block; font: inherit; font-weight: 800; cursor: pointer; text-decoration: none;
+    padding: .8rem 1.25rem .7rem; border-radius: .6rem; border: 2px solid var(--lamp);
+    background: var(--lamp); color: var(--road);
+  }
+  .button.plain { background: transparent; color: var(--white); border-color: var(--white); }
+
+  .bowl { margin: 0; }
+  .bowl svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .seat { fill: var(--sign-dim); }
+  .seat.on { fill: var(--lamp); }
+  .pitch { fill: none; stroke: var(--sign-dim); stroke-width: 2; }
+  .bowl text { fill: var(--white); font-family: inherit; text-anchor: middle; }
+  .next-label { font-size: 19px; }
+  .next-date { font-size: 62px; font-weight: 800; letter-spacing: -.02em; }
+  .next-venue { font-size: 19px; }
+  .bowl figcaption { margin-top: 1rem; font-size: .95rem; text-align: center; text-wrap: balance; }
+
+  main section { padding-block: clamp(2.75rem, 6vw, 4.5rem); }
+  main section + section { border-top: 1px solid var(--kerb); }
+  .intro { max-width: 40rem; margin-top: .75rem; color: var(--muted); }
+
+  .month { display: grid; gap: .25rem 2rem; margin-top: 2.25rem; }
+  .month h3 { font-size: 1.15rem; font-weight: 800; }
+  .events { list-style: none; padding: 0; }
+  .events li {
+    display: grid; grid-template-columns: 5.5rem 1fr; gap: 0 1rem;
+    padding-block: .8rem; border-top: 1px solid var(--kerb);
+  }
+  .day { font-weight: 800; }
+  .events a { color: inherit; font-weight: 600; overflow-wrap: anywhere; }
+  .where { color: var(--muted); }
+
+  .ways { display: grid; gap: 2rem 3rem; margin-top: 2rem; }
+  .ways h3 { font-size: 1.15rem; font-weight: 800; }
+  .ways p { margin-top: .35rem; }
+  .address { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 2.25rem; }
+  .address code {
+    font: inherit; padding: .75rem 1rem .65rem; border: 2px solid var(--kerb); border-radius: .6rem;
+    overflow-wrap: anywhere; min-width: 0;
+  }
+  .address .button { background: var(--sign); border-color: var(--sign); color: var(--white); }
+  .about p + p { margin-top: 1rem; }
+  .about .text { max-width: 42rem; margin-top: 1rem; }
+
+  @media (min-width: 52rem) {
+    .sign-face { grid-template-columns: 1fr 1.05fr; }
+    .month { grid-template-columns: 12rem 1fr; }
+    .month h3 { padding-top: .8rem; }
+    .ways { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header class="sign">
+  <div class="sign-face">
+    <div>
+      <h1>Know what’s on at Bukit Jalil</h1>
+      <p class="lede">Concerts, matches and other big events around the National Stadium, in your phone’s calendar. Buy tickets in time, or pick another day to drive past.</p>
+      <div class="actions">
+        <a class="button" data-link="webcal" href="webcal://choongjoey.github.io/bukit-jalil-stadium-calendar/events.ics">Subscribe on iPhone or Mac</a>
+        <a class="button plain" data-link="google" href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fchoongjoey.github.io%2Fbukit-jalil-stadium-calendar%2Fevents.ics">Add to Google Calendar</a>
+      </div>
+    </div>
+    <figure class="bowl" id="bowl" hidden>
+      <svg viewBox="0 0 640 460" role="img" aria-labelledby="bowl-title">
+        <title id="bowl-title"></title>
+        <path id="ring" d="M320 34 A282 196 0 0 1 320 426 A282 196 0 0 1 320 34" fill="none"/>
+        <rect class="pitch" x="160" y="138" width="320" height="184" rx="10"/>
+        <g id="seats"></g>
+        <text class="next-label" x="320" y="184" id="next-label"></text>
+        <text class="next-date" x="320" y="250" id="next-date"></text>
+        <text class="next-venue" x="320" y="289" id="next-venue"></text>
+      </svg>
+      <figcaption>Each seat block is a day, clockwise from today at the top, for the next 90 days. Yellow means something’s on.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="upcoming">
+    <h2 id="upcoming">Coming up</h2>
+    <p class="intro" id="status" role="status">Loading events…</p>
+    <noscript><p class="intro">This list needs JavaScript. Subscribing works without it.</p></noscript>
+    <div id="list"></div>
+  </section>
+
+  <section aria-labelledby="subscribe">
+    <h2 id="subscribe">Subscribe once, stay up to date</h2>
+    <p class="intro">Subscribe rather than importing the file. An import is a one-time copy that never updates.</p>
+    <div class="ways">
+      <div>
+        <h3>iPhone, iPad or Mac</h3>
+        <p><a data-link="webcal" href="webcal://choongjoey.github.io/bukit-jalil-stadium-calendar/events.ics">Open in Calendar</a>, then confirm the subscription.</p>
+      </div>
+      <div>
+        <h3>Google Calendar</h3>
+        <p><a data-link="google" href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fchoongjoey.github.io%2Fbukit-jalil-stadium-calendar%2Fevents.ics">Add to Google Calendar</a> on a computer. It then shows on your phone too.</p>
+      </div>
+      <div>
+        <h3>Outlook and others</h3>
+        <p>Look for “Subscribe from web” or “Add calendar by URL”, and paste the address below.</p>
+      </div>
+    </div>
+    <div class="address">
+      <code id="feed">https://choongjoey.github.io/bukit-jalil-stadium-calendar/events.ics</code>
+      <button class="button" id="copy" type="button">Copy address</button>
+    </div>
+  </section>
+
+  <section class="about" aria-labelledby="about">
+    <h2 id="about">What it covers</h2>
+    <div class="text">
+      <p>Three venues that share the same roads and LRT stations: the National Stadium (TM Stadium Nasional), Unifi Arena (formerly Axiata Arena) and the National Hockey Stadium.</p>
+      <p>Events are collected once a day from ticket sellers, promoters and public listings. Your calendar app decides how often it checks for changes, which can take a day or so.</p>
+      <p>This is an unofficial project, not run by the venues. Some events will be missed and details change, so check with the ticket seller before you buy or travel.</p>
+      <p><a href="https://github.com/choongjoey/bukit-jalil-stadium-calendar">Source code on GitHub</a></p>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const DAYS = 90;
+
+  // Build feed links from the page's own address, so they survive a move.
+  const feed = new URL("events.ics", location.href);
+  feed.search = feed.hash = "";
+  if (feed.protocol.startsWith("http")) {
+    const webcal = feed.href.replace(/^https?:/, "webcal:");
+    const links = {
+      webcal,
+      google: "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent(webcal),
+    };
+    document.querySelectorAll("[data-link]").forEach((a) => { a.href = links[a.dataset.link]; });
+    $("feed").textContent = feed.href;
+  }
+
+  $("copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText($("feed").textContent);
+      $("copy").textContent = "Address copied";
+    } catch {
+      getSelection().selectAllChildren($("feed"));
+      $("copy").textContent = "Selected, now copy it";
+    }
+    setTimeout(() => { $("copy").textContent = "Copy address"; }, 2500);
+  });
+
+  // Dates in the feed are already Malaysian time, so read them as written.
+  const dayOf = (iso) => iso.slice(0, 10);
+  const utc = (day) => new Date(day + "T00:00:00Z");
+  const addDays = (day, n) => new Date(utc(day).getTime() + n * 864e5).toISOString().slice(0, 10);
+  const format = (day, options) =>
+    new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...options }).format(utc(day));
+  const today = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
+
+  const lastDay = (event) => {
+    if (!event.end) return dayOf(event.start);
+    const day = dayOf(event.end);
+    // A midnight end closes the day before it.
+    const endsAtMidnight = event.end.slice(11, 16) === "00:00" && day > dayOf(event.start);
+    return endsAtMidnight ? addDays(day, -1) : day;
+  };
+  const timeOf = (event) => {
+    if (lastDay(event) !== dayOf(event.start)) return "";
+    const [hour, minute] = event.start.slice(11, 16).split(":").map(Number);
+    if (hour === 0 && minute === 0) return "time to be confirmed";
+    return `${hour % 12 || 12}${minute ? "." + String(minute).padStart(2, "0") : ""}${hour < 12 ? "am" : "pm"}`;
+  };
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+
+  function drawBowl(events) {
+    const busy = new Set();
+    for (const event of events) {
+      for (let day = dayOf(event.start); day <= lastDay(event); day = addDays(day, 1)) busy.add(day);
+    }
+    $("bowl").hidden = false;
+    const ring = $("ring");
+    const length = ring.getTotalLength();
+    let count = 0;
+    for (let i = 0; i < DAYS; i++) {
+      const at = ring.getPointAtLength((i / DAYS) * length);
+      const ahead = ring.getPointAtLength((((i + 0.2) / DAYS) * length) % length);
+      const angle = (Math.atan2(ahead.y - at.y, ahead.x - at.x) * 180) / Math.PI;
+      const on = busy.has(addDays(today, i));
+      count += on;
+      const seat = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      const depth = on ? 50 : 34;
+      for (const [name, value] of Object.entries({
+        class: on ? "seat on" : "seat", x: -5.5, y: -depth / 2, width: 11, height: depth, rx: 2.5,
+        transform: `translate(${at.x} ${at.y}) rotate(${angle})`,
+      })) seat.setAttribute(name, value);
+      $("seats").append(seat);
+    }
+    const next = events[0];
+    const start = dayOf(next.start) < today ? today : dayOf(next.start);
+    $("next-label").textContent = start === today ? "On today" : "Next event";
+    $("next-date").textContent = format(start, { day: "numeric", month: "short" });
+    $("next-venue").textContent = next.venue.replace("Bukit Jalil National", "National");
+    $("bowl-title").textContent =
+      `Events on ${count} of the next ${DAYS} days. Next: ${next.title}, ${format(start, { day: "numeric", month: "long" })}.`;
+  }
+
+  function drawList(events) {
+    const months = new Map();
+    for (const event of events) {
+      const key = event.start.slice(0, 7);
+      if (!months.has(key)) months.set(key, []);
+      months.get(key).push(event);
+    }
+    for (const [key, items] of months) {
+      const block = make("div", "month");
+      block.append(make("h3", "", format(key + "-01", { month: "long", year: "numeric" })));
+      const list = make("ul", "events");
+      for (const event of items) {
+        const row = make("li");
+        const first = dayOf(event.start);
+        const last = lastDay(event);
+        const short = { day: "numeric", weekday: "short" };
+        const range = first.slice(0, 7) === last.slice(0, 7)
+          ? `${Number(first.slice(8))}–${Number(last.slice(8))}`
+          : `${format(first, { day: "numeric", month: "short" })} – ${format(last, { day: "numeric", month: "short" })}`;
+        row.append(make("span", "day", first === last ? format(first, short) : range));
+        const detail = make("div");
+        const safe = /^https?:\/\//.test(event.url || "");
+        const title = make(safe ? "a" : "strong", "", event.title);
+        if (safe) title.href = event.url;
+        const time = timeOf(event);
+        detail.append(title, make("div", "where", time ? `${event.venue}, ${time}` : event.venue));
+        row.append(detail);
+        list.append(row);
+      }
+      block.append(list);
+      $("list").append(block);
+    }
+  }
+
+  const load = (file) => fetch(file, { cache: "no-cache" }).then((response) => {
+    if (!response.ok) throw new Error(file + " " + response.status);
+    return response.json();
+  });
+
+  load("events.json").then((all) => {
+    const events = all.filter((event) => lastDay(event) >= today)
+      .sort((a, b) => a.start.localeCompare(b.start));
+    if (!events.length) {
+      $("status").textContent = "Nothing is listed right now. Subscribe and new events will appear in your calendar.";
+      return;
+    }
+    $("status").textContent = `${events.length} ${events.length === 1 ? "event" : "events"} listed. All times are Malaysian time.`;
+    drawBowl(events);
+    drawList(events);
+    return load("health.json").then((health) => {
+      $("status").textContent += ` Last updated ${format(dayOf(health.generated_at), { day: "numeric", month: "long" })}.`;
+    }).catch(() => {});
+  }).catch(() => {
+    $("status").textContent = "The event list didn’t load. Refresh to try again. Subscribing still works.";
+  });
+})();
+</script>
+</body>
+</html>

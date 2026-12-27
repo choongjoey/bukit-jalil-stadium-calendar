@@ -719,6 +719,15 @@ def _event_from_mapping(discovered: DiscoveredSource, data: dict[str, Any]) -> R
         _nested(data, "end", "utc"),
         _nested(data, "dateto"),
     )
+    if (
+        _nested(data, "dateto")
+        and event.start
+        and event.end
+        and event.end > event.start
+        and event.start.time() == event.end.time() == time.min
+    ):
+        # Ticket2U names the last day itself; elsewhere a midnight end means "until that day".
+        event.end += timedelta(days=1)
     event.url = _event_url(
         discovered,
         _nested(data, "url") or _nested(data, "event_url") or _nested(data, "link"),

@@ -1,6 +1,6 @@
 # Architecture
 
-This project turns public event data into static calendar files. It does not host a server and does not provide a website.
+This project turns public event data into static calendar files. It does not host a server. A static landing page explains the calendar and lists upcoming events.
 
 ## Pipeline
 
@@ -75,6 +75,7 @@ Tracked venues:
 - `events.json`: normalized event list.
 - `sources.json`: source audit log, including skipped and failed sources.
 - `health.json`: generation timestamp, event and source counts, alerts, and failed, recovered and empty sources.
+- `index.html`: landing page, copied from `site/` by the workflow. It builds its subscribe links from its own address, so they survive a move.
 - `_headers`: Cloudflare Pages response headers for calendar and JSON files.
 
 Generated files are intentionally static so GitHub Pages or Cloudflare Pages can serve them without a backend.

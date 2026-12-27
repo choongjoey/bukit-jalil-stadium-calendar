@@ -2,12 +2,16 @@
 
 Aggregates upcoming events for the Bukit Jalil venue cluster and publishes static calendar files.
 
-The project intentionally has no website UI. The public contract is:
+Subscribe at <https://choongjoey.github.io/bukit-jalil-stadium-calendar/>.
+
+The public contract is:
 
 - `public/events.ics` - iCalendar subscription feed
 - `public/events.json` - normalized events
 - `public/sources.json` - source fetch and parser audit
 - `public/health.json` - run health summary
+
+The landing page is one static file, `site/index.html`. It reads `events.json` and `health.json` in the browser, and the workflow copies it into `public/`.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the pipeline design and [docs/SOURCES.md](docs/SOURCES.md) for source maintenance notes.
 
@@ -21,7 +25,7 @@ Tracked venues:
 
 Enabled sources: Live Nation, Ticket2U, iLasso, Fantopia, Star Planet, Taomeo, MyTicket Asia, Hello Universe, Songkick, Concerts50, Ticketmelon, FAM, KL Concert and Balconyview. Blocked or unsuitable sources stay disabled with a note instead of using workarounds.
 
-For current event and failure counts, see the published [health.json](https://choongjoey.github.io/kl-stadium/health.json).
+For current event and failure counts, see the published [health.json](https://choongjoey.github.io/bukit-jalil-stadium-calendar/health.json).
 
 ## Calendar Subscription
 
@@ -29,7 +33,7 @@ Subscribe to the hosted `events.ics` URL. Do not download and import the file, b
 
 For iOS:
 
-1. Copy the published `https://.../events.ics` URL.
+1. Copy `https://choongjoey.github.io/bukit-jalil-stadium-calendar/events.ics`.
 2. Open Calendar settings.
 3. Add a subscription calendar.
 4. Paste the URL.
@@ -58,6 +62,12 @@ python3 -m venv .venv
 .venv/bin/kl-stadium-calendar --output public
 ```
 
+Preview the landing page at <http://localhost:8000>:
+
+```bash
+cp site/index.html public/ && python3 -m http.server -d public
+```
+
 Run tests:
 
 ```bash
@@ -74,7 +84,7 @@ Run lint:
 
 The included GitHub Actions workflow runs daily and publishes `public/` to GitHub Pages. Enable Pages in the repository with GitHub Actions as the source.
 
-If `https://choongjoey.github.io/kl-stadium/events.ics` returns a GitHub Pages 404 while the workflow succeeds, check the repository's Pages setting. The source must be `GitHub Actions`; `Deploy from a branch` serves the README/Jekyll site and will not expose the generated `public/` files.
+If `https://choongjoey.github.io/bukit-jalil-stadium-calendar/events.ics` returns a GitHub Pages 404 while the workflow succeeds, check the repository's Pages setting. The source must be `GitHub Actions`; `Deploy from a branch` serves the README/Jekyll site and will not expose the generated `public/` files.
 
 Cloudflare Pages can serve the same `public/` directory. The generated `_headers` file sets `events.ics` to `text/calendar` and adds cache headers. GitHub Pages ignores `_headers`, but still serves the static file at a stable URL.
 
