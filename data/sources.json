@@ -251,10 +251,63 @@
     "note": "JamBase returns a 403 managed challenge for automated public HTTP clients. Do not bypass; use it only for manual research unless they expose an allowed feed/API."
   },
   {
+    "id": "fam-men-calendar",
+    "name": "FAM Men's Team Calendar",
+    "url": "https://fam.org.my/men-team/calendar",
+    "priority": 12,
+    "allowed_methods": ["html"],
+    "venue_aliases": ["Bukit Jalil National Stadium", "National Stadium Bukit Jalil", "Stadium Nasional Bukit Jalil", "TM National Stadium", "TM Stadium Nasional"],
+    "note": "Official national team fixtures with venue and Malaysian kick-off time. Empty when no fixtures are announced."
+  },
+  {
+    "id": "myticket-asia",
+    "name": "MyTicket Asia",
+    "url": "https://myticket.asia/events/",
+    "priority": 20,
+    "min_events": 1,
+    "allowed_methods": ["json_ld"],
+    "note": "Ticket seller with Malay, Indian and orchestral shows. Reads only the listing page (next 12 or so events); robots.txt asks for a 10 second crawl delay, so its event pages are not followed."
+  },
+  {
+    "id": "klconcert-unifi-arena",
+    "name": "KL Concert Unifi Arena",
+    "url": "https://klconcert.com/venue/unifi-arena-axiata-arena-kuala-lumpur",
+    "priority": 80,
+    "min_events": 1,
+    "allowed_methods": ["json_ld"],
+    "follow_links": "klconcert\\.com/concert/",
+    "gap_filler": true,
+    "note": "Aggregator covering Malay, Indian, Chinese and K-pop shows. Only fills dates no other source has."
+  },
+  {
+    "id": "klconcert-national-stadium",
+    "name": "KL Concert National Stadium",
+    "url": "https://klconcert.com/venue/tm-stadium-nasional-bukit-jalil",
+    "priority": 80,
+    "min_events": 1,
+    "allowed_methods": ["json_ld"],
+    "follow_links": "klconcert\\.com/concert/",
+    "gap_filler": true,
+    "note": "As klconcert-unifi-arena, for the National Stadium."
+  },
+  {
+    "id": "balconyview",
+    "name": "Balconyview",
+    "url": "https://balconyview.my/wp-sitemap-posts-bv_event-1.xml",
+    "priority": 82,
+    "min_events": 1,
+    "allowed_methods": ["json_ld"],
+    "follow_links": "balconyview\\.my/event/",
+    "gap_filler": true,
+    "note": "Tamil concert listings for Malaysia, dates without times. Only fills dates no other source has."
+  },
+  {
     "id": "mfl",
     "name": "Malaysian Football League",
     "url": "https://www.malaysianfootballleague.com/",
-    "priority": 15
+    "priority": 15,
+    "enabled": false,
+    "note": "No fixtures in the public HTML (checked 27 Dec 2026). Few league matches use the tracked venues; cup finals there are added to manual_events.json."
   },
   {
     "id": "mfl-matches",
@@ -262,13 +315,16 @@
     "url": "https://www.malaysianfootballleague.com/Home/Sport",
     "priority": 15,
     "allowed_methods": ["html"],
-    "note": "Official matches page. Current public HTML shell does not expose fixture rows to the generic extractor; keep as a monitored sports source while looking for an allowed fixture endpoint."
+    "enabled": false,
+    "note": "The matches page is an empty shell with no fixtures or public fixture endpoint (checked 27 Dec 2026)."
   },
   {
     "id": "fam",
     "name": "Football Association of Malaysia",
     "url": "https://fam.org.my/",
-    "priority": 15
+    "priority": 15,
+    "enabled": false,
+    "note": "Homepage only repeats the men's fixtures; covered by fam-men-calendar."
   },
   {
     "id": "fam-men-results",
@@ -276,6 +332,8 @@
     "url": "https://fam.org.my/men-team/results",
     "priority": 16,
     "allowed_methods": ["html"],
-    "note": "Official FAM men's team match listing. It currently exposes recent and older fixtures in HTML; future Bukit Jalil home fixtures need a dedicated parser once listed."
+    "min_events": 1,
+    "venue_aliases": ["Bukit Jalil National Stadium", "National Stadium Bukit Jalil", "Stadium Nasional Bukit Jalil", "TM National Stadium", "TM Stadium Nasional"],
+    "note": "Past matches, so it adds no upcoming events. It shares its layout with fam-men-calendar, which is legitimately empty between fixtures, so its min_events alert is what warns us if FAM changes the page."
   }
 ]

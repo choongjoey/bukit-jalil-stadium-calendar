@@ -7,13 +7,14 @@ This project turns public event data into static calendar files. It does not hos
 1. Load confirmed seed events from `data/manual_events.json`.
 2. Load source definitions from `data/sources.json`.
 3. Skip disabled sources and record the reason in `sources.json`.
-4. Fetch each enabled source with a normal public HTTP request.
+4. Fetch each enabled source with a normal public HTTP request. Sources with `follow_links` are read as an index, then each matching page is fetched.
 5. Discover the simplest usable format: iCal, RSS, Atom, API JSON, JSON-LD, then HTML fallback.
 6. Extract raw events.
 7. Normalize venue aliases, timezone, dates, categories, URLs, and source metadata.
 8. Drop historical events and events outside the tracked Bukit Jalil venue cluster.
 9. Deduplicate same-date, same-venue title variants.
-10. Write static files to `public/`.
+10. Add shows from `gap_filler` sources on dates when their venue has nothing else listed.
+11. Write static files to `public/`.
 
 ## Recovering From Source Failures
 
@@ -73,7 +74,7 @@ Tracked venues:
 - `events.ics`: calendar subscription feed.
 - `events.json`: normalized event list.
 - `sources.json`: source audit log, including skipped and failed sources.
-- `health.json`: generation timestamp, event count, source count, and failed source count.
+- `health.json`: generation timestamp, event and source counts, alerts, and failed, recovered and empty sources.
 - `_headers`: Cloudflare Pages response headers for calendar and JSON files.
 
 Generated files are intentionally static so GitHub Pages or Cloudflare Pages can serve them without a backend.

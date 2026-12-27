@@ -16,11 +16,7 @@ Do not add source-specific parsing until these options fail.
 
 ## Current Sources
 
-Latest local run:
-
-- 16 normalized upcoming events.
-- 31 configured sources, including manual seeds.
-- 0 failed sources.
+See the published `health.json` for current counts and `sources.json` for each source's latest result.
 
 ### Manual Seed Events
 
@@ -54,7 +50,7 @@ Reason: the old configured venue ID redirected to an unrelated venue. Search res
 
 Note: Songkick's formal API requires approved access. The project currently reads only the public venue page and treats Songkick as a corroborating source.
 
-`songkick-axiata-arena` reads the public Unifi/Axiata Arena venue page and contributes corroborating concert rows through embedded JSON-LD. `songkick-national-hockey-exo-2026` reads the public EXO event page as a National Hockey Stadium corroborating source.
+`songkick-axiata-arena` reads the public Unifi/Axiata Arena venue page and contributes corroborating concert rows through embedded JSON-LD. `songkick-national-hockey-exo-2026` is disabled because the show has passed.
 
 ### Concert Archives
 
@@ -72,9 +68,9 @@ Reason: the public venue page exposes event JSON-LD for Unifi Arena / Axiata Are
 
 ### Expolah
 
-Status: enabled for targeted event detail pages.
+Status: disabled. Both configured pages are for past 2026 shows.
 
-Use `https://expolah.com/event/gem-world-tour-2026-stadium-bukit-jalil/` and `https://expolah.com/event/sun-yanzi-in-concert-2026-bukit-jalil/`.
+They were `https://expolah.com/event/gem-world-tour-2026-stadium-bukit-jalil/` and `https://expolah.com/event/sun-yanzi-in-concert-2026-bukit-jalil/`.
 
 Reason: Expolah event detail pages are readable and expose Event JSON-LD. They are useful as low-priority alternates for Chinese/Mandopop events and for checking Chinese-language artist coverage. The broader Bukit Jalil location listing is not enabled yet because it still lists some rescheduled events under old dates; targeted detail pages are safer.
 
@@ -91,7 +87,7 @@ Reason: the site is a client-rendered Next.js app. `/event/allevents` and venue 
 
 If raw_event_count drops to 0 again, check the endpoint name in the page's `endpoints` config first.
 
-`live-nation-post-malone-2026` is a targeted public HTML scrape of the official event detail page. It is restricted to HTML because the page's JSON-LD is not the event payload used by the extractor.
+`live-nation-post-malone-2026` (disabled) is a targeted public HTML scrape of the official event detail page. It is restricted to HTML because the page's JSON-LD is not the event payload used by the extractor.
 
 ### Live Nation Unifi Arena
 
@@ -101,23 +97,19 @@ Use `https://www.livenation.my/axiata-arena-tickets-vdp1009607`.
 
 Reason: Unifi Arena, formerly listed by many sources as Axiata Arena, is part of the Bukit Jalil venue cluster and has its own Live Nation venue listing. The source is venue-restricted to Unifi/Axiata Arena aliases.
 
-`live-nation-lany-2026` is a targeted official event detail page for LANY at Unifi Arena. It is restricted to HTML for the same reason as other Live Nation detail pages.
+`live-nation-lany-2026` (disabled) is a targeted official event detail page for LANY at Unifi Arena. It is restricted to HTML for the same reason as other Live Nation detail pages.
 
-### Star Planet
+### Star Planet Show Pages
 
-Status: enabled.
+`starplanet-gem-2026` and `starplanet-exo-2026` are disabled: both shows have passed, and `starplanet-shows` now finds show pages by itself.
 
-Use `https://starplanet.com.my/show/gemkl2026/`.
-
-Reason: the public Star Planet event detail page exposes the event title, date, time, and venue in stable server-rendered HTML. It is restricted to HTML because the embedded JSON-LD is generic site metadata rather than an event object.
-
-`starplanet-exo-2026` uses the same public HTML shape for EXO at National Hockey Stadium.
+Show pages are read as HTML because their JSON-LD is site metadata rather than an event. The parser reads every night of a multi-night run.
 
 ### EverythingBoleh
 
-Status: enabled.
+Status: disabled. The configured page is for a past 2026 show.
 
-Use `https://everythingboleh.com/event/exo-concert-2026/`.
+It was `https://everythingboleh.com/event/exo-concert-2026/`.
 
 Reason: the public event detail page exposes event JSON-LD with date, time, venue, and address. It is low priority and restricted to JSON-LD because its iCal alternate currently returns 403 to ordinary public HTTP clients.
 
@@ -151,11 +143,23 @@ The public search page is readable but currently yields no structured stadium ev
 
 ### MFL and FAM
 
-Status: enabled as monitored sports sources.
+`fam-men-calendar` is enabled. `https://fam.org.my/men-team/calendar` lists official national team fixtures with venue and Malaysian kick-off time. It is empty when no fixtures are announced.
 
-Use `https://www.malaysianfootballleague.com/Home/Sport` and `https://fam.org.my/men-team/results` in addition to the MFL and FAM homepages.
+`fam-men-results` is enabled only as a check on the page layout, which both pages share. It always has past matches, so its `min_events` alert fires if FAM changes the markup.
 
-Reason: the official MFL matches page and FAM men's team match listing are more specific than the homepages. The current MFL page renders a public HTML shell without fixture rows, and the FAM page currently lists recent or older matches rather than future Bukit Jalil home fixtures. Keep them enabled with zero-event extraction while searching for an allowed fixture endpoint or adding a narrow parser once future stadium fixtures appear.
+The MFL pages and the FAM homepage are disabled: they expose no fixtures of their own. Few league matches use the tracked venues, so add cup finals there to `data/manual_events.json`.
+
+MFL said in November 2026 that the National Stadium is closed to football for upgrades until about May 2027, and moved the 2026-27 FA Cup final to Johor. Concerts there were still being announced afterwards.
+
+### MyTicket Asia
+
+Status: enabled. A ticket seller with Malay, Indian and orchestral shows. Only the listing page is read, because `robots.txt` asks for a 10 second crawl delay.
+
+### KL Concert and Balconyview
+
+Status: enabled as gap fillers. KL Concert covers Malay, Indian, Chinese and K-pop shows at Unifi Arena and the National Stadium. Balconyview covers Tamil concerts.
+
+Both title shows differently from ticket sellers, so title matching would create duplicates. With `gap_filler`, they only add a show when no other source lists anything at that venue on that date. On 27 December 2026 they added nothing: the feed already had every upcoming show they listed.
 
 ### Ticket2U
 

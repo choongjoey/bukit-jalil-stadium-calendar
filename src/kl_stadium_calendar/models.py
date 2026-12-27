@@ -30,6 +30,7 @@ class SourceConfig:
     request_pages: int = 1
     follow_links: str | None = None
     max_pages: int = 80
+    gap_filler: bool = False
     min_events: int = 0
 
 

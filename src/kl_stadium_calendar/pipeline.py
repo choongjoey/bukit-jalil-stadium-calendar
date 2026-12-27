@@ -5,7 +5,7 @@ from pathlib import Path
 from traceback import format_exception_only
 
 from .config import load_blocklist, load_small_event_filter, load_sources
-from .dedupe import dedupe_events
+from .dedupe import dedupe_events, fill_gaps
 from .discover import discover_pages
 from .extract import extract_events
 from .fetch import Fetcher
@@ -89,16 +89,17 @@ def run_pipeline(
 
     last_good.save()
     dropped_small: list[str] = []
-    events = dedupe_events(
-        normalize_events(
-            raw_events,
-            source_map,
-            run_at,
-            blocked=load_blocklist(blocklist_path or Path("data/blocked_events.json")),
-            small_filter=load_small_event_filter(Path("data/small_event_keywords.json")),
-            dropped_small=dropped_small,
-        )
+    normalized = normalize_events(
+        raw_events,
+        source_map,
+        run_at,
+        blocked=load_blocklist(blocklist_path or Path("data/blocked_events.json")),
+        small_filter=load_small_event_filter(Path("data/small_event_keywords.json")),
+        dropped_small=dropped_small,
     )
+    fillers = [event for event in normalized if source_map[event.sources[0]["id"]].gap_filler]
+    primary = [event for event in normalized if not source_map[event.sources[0]["id"]].gap_filler]
+    events = fill_gaps(dedupe_events(primary), fillers)
     alerts = source_health_alerts(sources, source_reports)
     write_outputs(
         output_dir, events, source_reports, run_at, filtered_small=dropped_small, alerts=alerts

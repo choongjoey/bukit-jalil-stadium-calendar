@@ -55,6 +55,24 @@ def dedupe_events(events: list[Event]) -> list[Event]:
     return sorted(merged.values(), key=lambda item: (item.start, item.title))
 
 
+def fill_gaps(events: list[Event], candidates: list[Event]) -> list[Event]:
+    """Add candidates only on dates when their venue has nothing listed.
+
+    Aggregators often title a show differently (translated, or without the artist), which title
+    matching can't pair up. One venue rarely hosts two shows a day, so a taken date is a match.
+    """
+    filled = list(events)
+    for candidate in dedupe_events(candidates):
+        day = candidate.start.date()
+        if not any(
+            event.venue == candidate.venue
+            and event.start.date() <= day <= (event.end or event.start).date()
+            for event in filled
+        ):
+            filled.append(candidate)
+    return sorted(filled, key=lambda item: (item.start, item.title))
+
+
 def _is_date_only(event: Event) -> bool:
     """A placeholder for a known date with time TBA: midnight start spanning exactly one day."""
     return (

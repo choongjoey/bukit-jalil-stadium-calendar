@@ -466,3 +466,52 @@ def test_extracts_json_ld_events_nested_in_item_list():
     assert [event.title for event in events] == ["Stadium Show"]
     assert events[0].venue == "Bukit Jalil National Stadium"
     assert events[0].url == "https://example.test/e/1"
+
+
+FAM_CARD = """
+<div class="fixture-card"><h5 class="date">Tuesday 18th November 2025</h5>
+  <div class="subtitle">Upcoming Matches - AFC Qualifiers Round 3</div>
+  <div class="results"><div class="name"><p>Nepal</p></div><div class="score-1">0</div>
+    <div class="name"><p>Malaysia</p></div></div>
+  <div class="results mobile"><div class="name"><p>Nepal</p></div>
+    <div class="name"><p>Malaysia</p></div></div>
+  <div class="subtitle">National Stadium, Bukit Jalil</div>
+  <div class="subtitle mt-2">{time}</div></div>
+"""
+
+
+def test_extracts_fam_fixture_cards():
+    html = FAM_CARD.format(time="9.00 PM") + FAM_CARD.format(time="2:00PM (MY TIME)")
+
+    events = extract_events(
+        discovered(SourceMethod.HTML, html, url="https://fam.org.my/men-team/calendar")
+    )
+
+    assert {event.title for event in events} == {"Malaysia vs Nepal (AFC Qualifiers Round 3)"}
+    assert [event.start.isoformat() for event in events] == [
+        "2025-11-18T21:00:00",
+        "2025-11-18T14:00:00",
+    ]
+    assert events[0].venue == "National Stadium, Bukit Jalil"
+
+
+def test_fam_fixture_without_time_is_date_only_and_empty_page_has_none():
+    url = "https://fam.org.my/men-team/calendar"
+
+    event = extract_events(discovered(SourceMethod.HTML, FAM_CARD.format(time="TBC"), url=url))[0]
+    assert (event.start.hour, (event.end - event.start).days) == (0, 1)
+
+    empty = "<h4>No fixtures to be displayed</h4>"
+    assert extract_events(discovered(SourceMethod.HTML, empty, url=url)) == []
+
+
+def test_klconcert_titles_include_the_artist():
+    html = """<script type="application/ld+json">{"@type": "MusicEvent",
+      "name": "Carnival II World Tour", "startDate": "2027-01-23T11:30:00+00:00",
+      "performer": {"@type": "MusicGroup", "name": "Jay Chou"}}</script>"""
+
+    events = extract_events(
+        discovered(SourceMethod.JSON_LD, html, url="https://klconcert.com/concert/jay-chou")
+    )
+
+    assert events[0].title == "Jay Chou Carnival II World Tour"

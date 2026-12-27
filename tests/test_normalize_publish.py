@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 from kl_stadium_calendar.config import load_blocklist
 from icalendar import Calendar
 
-from kl_stadium_calendar.dedupe import dedupe_events
+from kl_stadium_calendar.dedupe import dedupe_events, fill_gaps
 from kl_stadium_calendar.models import RawEvent, SourceConfig, SourceMethod
 from kl_stadium_calendar.normalize import MALAYSIA_TZ, normalize_events
 from kl_stadium_calendar.publish import write_outputs
@@ -500,3 +500,37 @@ def test_dedupe_matches_number_joined_to_word():
     assert count("KISS OF LIF3", "KISS OF LIFE") == 1
     assert count("DAY6", "Badminton Finals Day 6") == 2
     assert count("LIVE24", "Show 24 Hours") == 2
+
+
+def test_gap_fillers_only_add_dates_the_venue_has_free():
+    sources = {"official": SourceConfig("official", "Official", "https://example.test", priority=10)}
+    now = datetime(2026, 12, 27, 4, 0, tzinfo=MALAYSIA_TZ)
+
+    def events(*items):
+        result = []
+        for title, day, venue, end in items:
+            event = raw(title)
+            event.start = datetime(2027, 1, day, 20, 0, tzinfo=MALAYSIA_TZ)
+            event.end = datetime(2027, 1, end, 22, 0, tzinfo=MALAYSIA_TZ) if end else None
+            event.venue = venue
+            result.append(event)
+        return normalize_events(result, sources, now=now)
+
+    listed = events(
+        ("颜人中 演唱会", 2, "Unifi Arena", None),
+        ("Malaysia Open", 21, "Unifi Arena", 25),
+    )
+    extra = events(
+        ("Ele Yan World Tour", 2, "Unifi Arena", None),
+        ("Mid Tournament Show", 23, "Unifi Arena", None),
+        ("Exists", 2, "National Hockey Stadium", None),
+        ("Ella", 15, "Unifi Arena", None),
+        ("Ella Live", 15, "Unifi Arena", None),
+    )
+
+    assert [event.title for event in fill_gaps(listed, extra)] == [
+        "Exists",
+        "颜人中 演唱会",
+        "Ella",
+        "Malaysia Open",
+    ]

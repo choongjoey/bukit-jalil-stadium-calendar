@@ -12,6 +12,7 @@ VENUE_ALIAS_GROUPS: dict[str, tuple[str, ...]] = {
         "Stadium Nasional Bukit Jalil",
         "TM National Stadium",
         "TM Stadium Nasional",
+        "TM Nasional Stadium",
         "Stadium Nasional",
     ),
     "Unifi Arena": (
@@ -54,6 +55,7 @@ def load_sources(path: Path) -> list[SourceConfig]:
                 request_pages=int(item.get("request_pages", 1)),
                 follow_links=item.get("follow_links"),
                 max_pages=int(item.get("max_pages", 80)),
+                gap_filler=bool(item.get("gap_filler", False)),
                 min_events=int(item.get("min_events", 0)),
             )
         )

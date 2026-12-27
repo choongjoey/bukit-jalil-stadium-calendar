@@ -17,15 +17,11 @@ Tracked venues:
 - Unifi Arena / Axiata Arena
 - National Hockey Stadium
 
-## Progress
+## Current Sources
 
-Current generated status:
+Enabled sources: Live Nation, Ticket2U, iLasso, Fantopia, Star Planet, Taomeo, MyTicket Asia, Hello Universe, Songkick, Concerts50, Ticketmelon, FAM, KL Concert and Balconyview. Blocked or unsuitable sources stay disabled with a note instead of using workarounds.
 
-- 16 normalized upcoming events
-- 30 configured sources, including manual seeds
-- 0 failed sources in the latest local run
-
-Working live sources now include Live Nation, Fantopia, Taomeo, Star Planet, Hello Universe, Songkick, Concerts50, EverythingBoleh, Expolah, and generic Ticket2U concert/sports listings. Blocked or unsuitable sources stay disabled or documented instead of using workarounds.
+For current event and failure counts, see the published [health.json](https://choongjoey.github.io/kl-stadium/health.json).
 
 ## Calendar Subscription
 
@@ -57,21 +53,21 @@ The project uses public data only. Do not bypass login walls, queues, Cloudflare
 ## Local Run
 
 ```bash
-rtk python3 -m venv .venv
-rtk .venv/bin/pip install -e ".[dev]"
-rtk .venv/bin/kl-stadium-calendar --output public
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/kl-stadium-calendar --output public
 ```
 
 Run tests:
 
 ```bash
-rtk .venv/bin/pytest
+.venv/bin/pytest
 ```
 
 Run lint:
 
 ```bash
-rtk .venv/bin/ruff check .
+.venv/bin/ruff check .
 ```
 
 ## Deployment
@@ -99,13 +95,15 @@ Each source supports:
 - `request_json`: optional POST JSON payload for public JSON endpoints
 - `request_pages`: optional page count for paginated POST JSON sources
 - `follow_links`: optional regex; treats `url` as an index (sitemap or HTML listing) and reads every linked page whose URL matches
+- `gap_filler`: optional boolean; the source only adds a show when no other source lists anything at that venue on that date
 - `max_pages`: safety limit for `follow_links` (default 80); the source errors instead of silently reading a subset
+- `min_events`: optional; marks a core source and alerts when it returns fewer raw events (see [Source health alerts](#source-health-alerts))
 
 `data/manual_events.json` contains high-confidence seed events from official or near-official pages. Keep this file small and source-backed; it exists because several Malaysian event sites do not expose reliable feeds or JSON-LD.
 
 ## Maintenance Loop
 
-1. Run `rtk .venv/bin/kl-stadium-calendar --output public`.
+1. Run `.venv/bin/kl-stadium-calendar --output public`.
 2. Check `public/health.json` for event and failure counts.
 3. Check `public/sources.json` for each source's method and error.
 4. Promote confirmed events from official pages into `data/manual_events.json` only when live extraction cannot read them.
@@ -114,3 +112,5 @@ Each source supports:
 ### Source health alerts
 
 Sources with `"min_events": N` in `data/sources.json` are core sources. If one errors or returns fewer than N raw events, `health.json` lists it under `alerts`. The workflow still publishes the feed, then its `health` job fails, so GitHub sends a failed-run email. Add `min_events` to any new source that should always have listings; leave it off sources that are often legitimately empty.
+
+When a source fails, the workflow retries temporary errors, then reuses its last good events for up to 7 days. These appear under `recovered_sources` in `health.json`. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#recovering-from-source-failures).

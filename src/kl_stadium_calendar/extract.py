@@ -128,6 +128,9 @@ def _extract_html(discovered: DiscoveredSource) -> list[RawEvent]:
         if events:
             return events
 
+    if "fam.org.my/" in discovered.url:
+        return _extract_fam_fixtures(discovered)
+
     if "hellouniverse.asia" in discovered.url:
         events = _extract_hello_universe_home(discovered)
         if events:
@@ -310,6 +313,39 @@ def _extract_starplanet_show_page(discovered: DiscoveredSource) -> list[RawEvent
         event.url = discovered.url
         event.category = "Concert"
         event.description = f"{title} at {venue}"
+        events.append(event)
+    return events
+
+
+def _extract_fam_fixtures(discovered: DiscoveredSource) -> list[RawEvent]:
+    """Fixture cards on FAM's calendar and results pages. Times are Malaysian."""
+    soup = BeautifulSoup(discovered.fetched.text, "html.parser")
+    events: list[RawEvent] = []
+    for card in soup.select(".fixture-card"):
+        date = card.select_one(".date")
+        # Each card repeats the teams for mobile, so read the first block only.
+        results = card.select_one(".results")
+        teams = [name.get_text(" ", strip=True) for name in results.select(".name")] if results else []
+        details = [item.get_text(" ", strip=True) for item in card.select(".subtitle")]
+        if date is None or len(teams) != 2 or len(details) < 2:
+            continue
+        day = _parse_first_date(date.get_text(" ", strip=True))
+        if day is None:
+            continue
+
+        # FAM doesn't always list the home side first; lead with Malaysia either way.
+        teams.sort(key=lambda team: team.lower() != "malaysia")
+        competition = _clean(re.sub(r"^(?:Upcoming Matches|Recent Result)\s*-", "", details[0], flags=re.IGNORECASE))
+        title = f"{teams[0]} vs {teams[1]}"
+        event = _base_event(discovered, f"{title} ({competition})" if competition else title)
+        kickoff = re.search(r"(\d{1,2})[.:](\d{2})\s*([ap]m)", " ".join(details[2:]), re.IGNORECASE)
+        if kickoff:
+            event.start = parse_datetime(f"{kickoff[1]}:{kickoff[2]} {kickoff[3]}", default=day)
+        else:
+            event.start, event.end = day, day + timedelta(days=1)
+        event.venue = details[1]
+        event.url = discovered.url
+        event.category = "Football"
         events.append(event)
     return events
 
@@ -664,6 +700,8 @@ def _event_candidates(payload: Any) -> list[dict[str, Any]]:
 
 def _event_from_mapping(discovered: DiscoveredSource, data: dict[str, Any]) -> RawEvent:
     title = _event_title(data) or "Untitled event"
+    if "klconcert.com/concert/" in discovered.url:
+        title = _join_artist_tour(_performer_name(data) or "", title)
     event = _base_event(discovered, title)
     event.start = _parse_first_date(
         _nested(data, "startDate"),
@@ -698,6 +736,13 @@ def _event_title(data: dict[str, Any]) -> str | None:
     if title:
         return re.sub(r"^BNPL\s*-\s*", "", title, flags=re.IGNORECASE)
     return None
+
+
+def _performer_name(data: dict[str, Any]) -> str | None:
+    performer = data.get("performer")
+    if isinstance(performer, list):
+        performer = performer[0] if len(performer) == 1 else None
+    return _nested(performer, "name") if isinstance(performer, dict) else None
 
 
 def _event_url(discovered: DiscoveredSource, value: str | None) -> str | None:
