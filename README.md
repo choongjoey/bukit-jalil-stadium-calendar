@@ -25,7 +25,7 @@ Current generated status:
 - 30 configured sources, including manual seeds
 - 0 failed sources in the latest local run
 
-Working live sources now include Live Nation, Fantopia, Taomeo, Star Planet, Hello Universe, KL Events Calendar, Songkick, Concert Archives, Concerts50, EverythingBoleh, Expolah, and generic Ticket2U concert/sports listings. Blocked or unsuitable sources stay disabled or documented instead of using workarounds.
+Working live sources now include Live Nation, Fantopia, Taomeo, Star Planet, Hello Universe, Songkick, Concerts50, EverythingBoleh, Expolah, and generic Ticket2U concert/sports listings. Blocked or unsuitable sources stay disabled or documented instead of using workarounds.
 
 ## Calendar Subscription
 

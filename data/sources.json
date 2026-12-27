@@ -11,7 +11,9 @@
     "id": "eventbrite-search",
     "name": "Eventbrite Bukit Jalil Search",
     "url": "https://www.eventbrite.com/d/malaysia--kuala-lumpur/bukit-jalil-national-stadium/",
-    "priority": 30
+    "priority": 30,
+    "enabled": false,
+    "note": "Often answers GitHub Actions with 405, and when readable lists hotel seminars and socials, none at the tracked venues (checked 27 Dec 2026)."
   },
   {
     "id": "live-nation-malaysia",
@@ -183,7 +185,9 @@
     "name": "KL Events Calendar",
     "url": "https://kleventscalendar.my/wp-json/tribe/events/v1/events?per_page=50&search=Bukit%20Jalil",
     "priority": 60,
-    "allowed_methods": ["api_json"]
+    "allowed_methods": ["api_json"],
+    "enabled": false,
+    "note": "Unreliable (503, 403 and timeouts in December 2026) and adds little: its one upcoming tracked event was already covered by Ticket2U."
   },
   {
     "id": "songkick-venue",
@@ -214,9 +218,10 @@
     "name": "Concert Archives Unifi Arena",
     "url": "https://www.concertarchives.org/venues/axiata-arena--930485",
     "priority": 85,
+    "enabled": false,
     "allowed_methods": ["html"],
     "venue_aliases": ["Unifi Arena", "Axiata Arena", "Putra Indoor Stadium", "Putra Stadium", "Stadium Putra"],
-    "note": "Public fan-maintained venue table; use as low-priority corroboration only."
+    "note": "Returns a 403 managed challenge to automated public HTTP clients. Do not bypass; manual research only."
   },
   {
     "id": "concerts50-axiata",

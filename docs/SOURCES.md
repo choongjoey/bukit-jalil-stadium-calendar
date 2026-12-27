@@ -40,11 +40,9 @@ A source errors if its index has no matching links, has more than `max_pages`, o
 
 ### KL Events Calendar
 
-Status: enabled.
+Status: disabled (27 December 2026).
 
-Use `https://kleventscalendar.my/wp-json/tribe/events/v1/events?per_page=50&search=Bukit%20Jalil`.
-
-Reason: the old `klevents.my` domain no longer resolves. The current site exposes The Events Calendar REST API through public WordPress headers, so API JSON is cleaner than parsing HTML. The source is narrowed to `Bukit Jalil` so venue filtering sees relevant candidates instead of the first page of unrelated Kuala Lumpur events.
+The Events Calendar REST API at `https://kleventscalendar.my/wp-json/tribe/events/v1/events?per_page=50&search=Bukit%20Jalil` parses cleanly, but the site is unreliable (503, 403 and timeouts) and adds little. It listed five events at tracked venues dated in 2026 or later, and the only upcoming one was already covered by Ticket2U. It has listed National Hockey Stadium shows, which few sources do, so reconsider it if that venue's shows go missing.
 
 ### Songkick
 
@@ -60,11 +58,9 @@ Note: Songkick's formal API requires approved access. The project currently read
 
 ### Concert Archives
 
-Status: enabled.
+Status: disabled (27 December 2026).
 
-Use `https://www.concertarchives.org/venues/axiata-arena--930485`.
-
-Reason: the public venue table is readable through ordinary HTTP and provides date, title, venue, and location rows for Unifi Arena / Axiata Arena. It is fan-maintained, so it stays low priority and is used only as corroboration or as a hint for events missing from official feeds.
+`https://www.concertarchives.org/venues/axiata-arena--930485` now returns a Cloudflare managed challenge (403) to automated clients. Do not bypass it. The extractor is kept in case ordinary access returns.
 
 ### Concerts50
 
@@ -143,9 +139,9 @@ Reason: the public homepage lists upcoming Bukit Jalil National Stadium events i
 
 ### Eventbrite
 
-Status: enabled.
+Status: disabled (27 December 2026).
 
-The public search page is readable and may expose JSON-LD, but it currently returns zero matching stadium events. If the Eventbrite API is added later, preserve direct Eventbrite links and publish future events only.
+The public search page often answers GitHub Actions with 405. When readable, it returned 20 events, mostly hotel seminars and socials, and none at the tracked venues.
 
 ### Ticketmelon
 
