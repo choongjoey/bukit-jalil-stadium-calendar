@@ -6,6 +6,30 @@ from datetime import timedelta
 from .models import Event
 from .normalize import dedupe_key
 
+TITLE_STOPWORDS = {
+    "a",
+    "an",
+    "and",
+    "at",
+    "arena",
+    "axiata",
+    "bukit",
+    "concert",
+    "dato",
+    "hockey",
+    "in",
+    "jalil",
+    "live",
+    "malaysia",
+    "national",
+    "stadium",
+    "the",
+    "tm",
+    "tour",
+    "unifi",
+    "world",
+}
+
 
 def dedupe_events(events: list[Event]) -> list[Event]:
     merged: dict[tuple[str, str, str], Event] = {}
@@ -75,33 +99,11 @@ def _similar_title(left: str, right: str) -> bool:
 
 
 def _tokens(value: str) -> set[str]:
-    stopwords = {
-        "a",
-        "an",
-        "and",
-        "at",
-        "arena",
-        "axiata",
-        "bukit",
-        "concert",
-        "dato",
-        "hockey",
-        "in",
-        "jalil",
-        "live",
-        "malaysia",
-        "national",
-        "stadium",
-        "the",
-        "tm",
-        "tour",
-        "unifi",
-        "world",
-    }
+    text = _split_trailing_number(_join_initials(_drop_qualifier(value.lower())))
     return {
         canonical
-        for token in re.findall(r"[a-z0-9]+", _join_initials(_drop_qualifier(value.lower())))
-        if (canonical := _canonical_token(token)) not in stopwords
+        for token in re.findall(r"[a-z0-9]+", text)
+        if (canonical := _canonical_token(token)) not in TITLE_STOPWORDS
         and not re.fullmatch(r"20\d{2}", canonical)
     }
 
@@ -116,6 +118,19 @@ def _join_initials(value: str) -> str:
     return re.sub(
         r"\b[a-z](?:\.\s?[a-z])+\b\.?",
         lambda match: re.sub(r"[.\s]", "", match.group()),
+        value,
+    )
+
+
+def _split_trailing_number(value: str) -> str:
+    """Split 'raaja50' into 'raaja 50' so joined and spaced spellings match.
+
+    A single trailing digit stays: it is usually a stylised letter ('LIF3') or name ('DAY6').
+    Generic words stay joined too, or 'LIVE24' would be compared on '24' alone.
+    """
+    return re.sub(
+        r"\b([a-z]{2,})(\d{2,})\b",
+        lambda match: match.group() if match[1] in TITLE_STOPWORDS else f"{match[1]} {match[2]}",
         value,
     )
 

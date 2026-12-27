@@ -477,3 +477,26 @@ def test_dedupe_ignores_trailing_country_tag():
         events.append(event)
 
     assert len(dedupe_events(normalize_events(events, sources, now=now))) == 1
+
+
+def test_dedupe_matches_number_joined_to_word():
+    sources = {"official": SourceConfig("official", "Official", "https://example.test", priority=10)}
+    now = datetime(2026, 12, 27, 4, 0, tzinfo=MALAYSIA_TZ)
+
+    def count(*titles):
+        events = []
+        for title in titles:
+            event = raw(title)
+            event.start = datetime(2027, 2, 6, 18, 30, tzinfo=MALAYSIA_TZ)
+            events.append(event)
+        return len(dedupe_events(normalize_events(events, sources, now=now)))
+
+    assert count(
+        "RAAJA 50 - MAESTRO ILAIYARAAJA LIVE IN CONCERT",
+        "RAAJA50 – Maestro ILAIYARAAJA Live in Concert",
+    ) == 1
+    assert count("NCT 127", "NCT127") == 1
+    assert count("NCT 127", "NCT DREAM") == 2
+    assert count("KISS OF LIF3", "KISS OF LIFE") == 1
+    assert count("DAY6", "Badminton Finals Day 6") == 2
+    assert count("LIVE24", "Show 24 Hours") == 2
